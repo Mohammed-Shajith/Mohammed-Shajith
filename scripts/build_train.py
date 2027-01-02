@@ -141,11 +141,14 @@ def inline_assets(s):
 
 def build_strip(name, css, parts, petals_html, m, x0, y0, x1, y1, title, fonts=None):
     w, h = round(x1 - x0), round(y1 - y0)
-    inner = []
-    for (top, height), part in zip(m["secs"], parts):
+    # every section is pinned at the place and height it had when measured, so a line
+    # that wraps differently on a viewer's machine can never open a gap between strips
+    inner, pins = [], []
+    for k, ((top, height), part) in enumerate(zip(m["secs"], parts)):
         if top + height < y0 - 80 or top > y1 + 80:
             continue
-        inner.append(f'<div style="position:absolute;left:0;top:{top:.1f}px;width:{W}px">{part}</div>')
+        inner.append(f'<div data-s="{k}" style="position:absolute;left:0;top:{top:.1f}px;width:{W}px;height:{height:.1f}px">{part}</div>')
+        pins.append(f'[data-s="{k}"]>*{{height:{height:.1f}px!important;box-sizing:border-box;margin-top:0!important}}')
     # petals that can drift through this strip (they fall about 620px)
     keep = []
     for pt in re.findall(r"<img class=\"pt\"[^>]*>", petals_html):
@@ -170,7 +173,7 @@ def build_strip(name, css, parts, petals_html, m, x0, y0, x1, y1, title, fonts=N
     if fonts is not None:
         used_css = re.sub(r"@font-face\{font-family:'(\w+)'[^}]*\}", lambda f: f.group(0) if f.group(1) in fonts else "", css)
     html = (f'<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:{w}px;height:{h}px;overflow:hidden">'
-            f'<style>{used_css}{"".join(sizes)}</style>'
+            f'<style>{used_css}{"".join(sizes)}{"".join(pins)}</style>'
             f'<div class="page" style="position:absolute;left:{-x0:.1f}px;top:{-y0:.1f}px;width:{W}px;height:{m["height"]}px;margin:0">{body}</div></div>')
     html = inline_assets(to_xhtml(html))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">'
@@ -212,7 +215,7 @@ def main():
 
     H = m["height"]
     c_top = min(r[1] for r in m["cards"]) - 22
-    c_bot = max(r[3] for r in m["cards"]) + 16
+    c_bot = max(r[3] for r in m["cards"]) + 28
     t_top = min(r[1] for r in m["tickets"]) - 10
     t_bot = max(r[3] for r in m["tickets"]) + 10
     c_top, c_bot, t_top, t_bot = round(c_top), round(c_bot), round(t_top), round(t_bot)
