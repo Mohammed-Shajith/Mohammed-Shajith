@@ -237,11 +237,11 @@ def main():
         for k, (key, label, w) in enumerate(items):
             pct = round(w / W * 100, 3) if k < len(items) - 1 else round(100 - used, 3)
             used += pct
-            out += f'<a href="{LINKS[key]}"><img src="themes/train/assets/0{2 if key in ("isai", "dq", "exsy") else 4}-{"card" if key in ("isai", "dq", "exsy") else "ticket"}-{key}.svg" width="{pct}%" alt="{label}"/></a>'
+            out += f'<a href="{LINKS[key]}"><img src="themes/train/assets/0{2 if key in ("isai", "dq", "exsy") else 4}-{"card" if key in ("isai", "dq", "exsy") else "ticket"}-{key}.svg" width="{pct}%" align="top" alt="{label}"/></a>'
         return out
 
-    img = lambda n, alt: f'<img src="themes/train/assets/{n}.svg" width="100%" alt="{alt}"/>'
-    # one paragraph, no whitespace between images, so the strips join without gaps
+    img = lambda n, alt: f'<img src="themes/train/assets/{n}.svg" width="100%" align="top" alt="{alt}"/>'
+    # one paragraph, no whitespace between images, and align=top (no baseline gap), so the strips join seamlessly
     readme = ('<p align="center">'
               + img("01-top", "Mohammed Shajith — AI engineer and developer")
               + row(cards)
