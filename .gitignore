@@ -1,2 +1,5 @@
+themes/train/src/_*
+themes/train/src/index.html
+themes/train/src/hero_preview.html
 __pycache__/
 *.pyc

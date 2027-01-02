@@ -1,0 +1,41 @@
+name: Switch profile theme
+
+on:
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "Which profile to show"
+        required: true
+        type: choice
+        options:
+          - train
+          - summer
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-profile
+  cancel-in-progress: false
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Put the chosen theme on the profile
+        run: python scripts/switch_theme.py "${{ inputs.theme }}"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md themes/active
+          if git diff --cached --quiet; then
+            echo "Already showing ${{ inputs.theme }}."
+          else
+            git commit -m "profile: switch to the ${{ inputs.theme }} theme"
+            git pull --rebase -X theirs origin main && git push
+          fi
